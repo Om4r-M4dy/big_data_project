@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="Books Search Engine - Blazing-fast big data search engine for books.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Books Search Engine">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>Books Search Engine</title>
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Preload critical assets so they are fetched in parallel with Flutter bootstrap -->
+  <link rel="preload" href="sqlite3.wasm" as="fetch" crossorigin="anonymous">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #F8FAFC;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      overflow: hidden;
+    }
+
+    #loading-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      transition: opacity 0.4s ease;
+    }
+
+    #loading-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .logo-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, #10B981, #34D399);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: white;
+      animation: glow 2s ease-in-out infinite;
+    }
+
+    @keyframes glow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+      50% { box-shadow: 0 0 0 14px rgba(16, 185, 129, 0); }
+    }
+
+    .logo-text {
+      font-size: 30px;
+      font-weight: 700;
+      color: #1E293B;
+      letter-spacing: -0.5px;
+    }
+
+    .progress-track {
+      width: 240px;
+      height: 3px;
+      background: rgba(0,0,0,0.08);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10B981, #34D399);
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+
+    .loading-label {
+      font-size: 13px;
+      color: #64748B;
+      letter-spacing: 0.5px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loading-screen">
+    <div class="logo-row">
+      <div class="logo-icon">📖</div>
+      <span class="logo-text">Search Books</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+    <span class="loading-label" id="loading-label">Initializing engine…</span>
+  </div>
+
+  <script>
+    const bar = document.getElementById('progress-bar');
+    const label = document.getElementById('loading-label');
+    const steps = [
+      [20,  'Loading runtime…'],
+      [45,  'Compiling WASM engine…'],
+      [70,  'Connecting knowledge base…'],
+      [88,  'Almost ready…'],
+      [96,  'Finalizing…'],
+    ];
+    let stepIndex = 0;
+    const interval = setInterval(() => {
+      if (stepIndex < steps.length) {
+        bar.style.width = steps[stepIndex][0] + '%';
+        label.textContent = steps[stepIndex][1];
+        stepIndex++;
+      }
+    }, 900);
+
+    // Flutter signals app is ready via a custom event
+    window.addEventListener('flutter-initialized', () => {
+      clearInterval(interval);
+      bar.style.width = '100%';
+      label.textContent = 'Ready!';
+      setTimeout(() => {
+        document.getElementById('loading-screen').classList.add('hidden');
+        setTimeout(() => {
+          document.getElementById('loading-screen').style.display = 'none';
+        }, 450);
+      }, 200);
+    });
+  </script>
+
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
